@@ -11,13 +11,13 @@
 #    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 #    GNU General Public License for more details.
 
-import functools
 import os
 import re
-import subprocess
 import shutil
 import pathlib
 import warnings
+import functools
+import subprocess
 
 import h5py
 
@@ -128,11 +128,13 @@ def get_nat_regdirs(verbose=False):
 
 def report():
     """Print report on available transforms and where they are stored."""
-    rep = dedent(f"""\
+    rep = dedent(
+        f"""\
     Flybrains Status Report
     =======================
     Data Home: {get_data_home()}
-    """)
+    """
+    )
 
     data_home = pathlib.Path(get_data_home()).expanduser()
     # Number of .list CMTK directories
@@ -140,30 +142,38 @@ def report():
     # Number of .h5 H5 file
     n_h5 = len([p for p in data_home.rglob(f"*.h5") if p.is_file()])
 
-    rep += dedent(f"""
+    rep += dedent(
+        f"""
     CMTK registrations (Jefferis lab/VFB): {n_cmtk} of {_total_cmtk_transforms}
     H5 registrations (JRC/Saalfeld lab): {n_h5} of {_total_h5_transforms}
-    """)
+    """
+    )
 
     nat_paths = get_nat_regdirs(verbose=False)
-    rep += dedent("""
+    rep += dedent(
+        """
     nat regdirs
     -----------
-    """)
+    """
+    )
 
     if not nat_paths:
-        rep += dedent("""\
+        rep += dedent(
+            """\
         None
-        """)
+        """
+        )
     else:
         for path in nat_paths:
             # Number of .list CMTK directories
             n_cmtk = len([p for p in path.expanduser().rglob("*.list") if p.is_dir()])
             # Number of .h5 H5 file
             n_h5 = len([p for p in path.expanduser().rglob("*.h5") if p.is_file()])
-            rep += dedent(f"""\
+            rep += dedent(
+                f"""\
             {path}: {n_cmtk} CMTK | {n_h5} H5 transforms
-            """)
+            """
+            )
 
     print(rep)
 
@@ -331,6 +341,11 @@ def search_register_path(path, verbose=False):
                             f'as "{source}" -> "{target}"'
                         )
 
+                    # Note we deliberately do not set `weight`/`weight_inv` here:
+                    # navis knows what each kind of transform costs to invert (a
+                    # CMTK warp has to be solved for numerically, an H5 field ships
+                    # its inverse alongside it) and weights the edges accordingly.
+                    # See `BaseTransform.inverse_weight_factor`.
                     transforms.registry.register_transform(
                         transform=transform,
                         source=source,
@@ -466,12 +481,29 @@ def register_mirror_transforms():
     transforms.registry.register_transform(
         transform=tr, source="JRCFIB2018F", target=None, transform_type="mirror"
     )
+    # 9. YAKUBA (based on the YAKUBA -> YAKUBAsym transform)
+    fp = os.path.join(data_filepath, "YAKUBA_mirror_landmarks_nm.csv")
+    lm = pd.read_csv(fp)
+    tr = transforms.TPStransform(
+        lm[["x_flip", "y_flip", "z_flip"]].values,
+        lm[["x_mirr", "y_mirr", "z_mirr"]].values,
+    )
+    transforms.registry.register_transform(
+        transform=tr, source="YAKUBA", target=None, transform_type="mirror"
+    )
+    tr = transforms.TPStransform(
+        lm[["x_flip", "y_flip", "z_flip"]].values / 8,
+        lm[["x_mirr", "y_mirr", "z_mirr"]].values / 8,
+    )
+    transforms.registry.register_transform(
+        transform=tr, source="YAKUBAraw", target=None, transform_type="mirror"
+    )
 
 
 def register_unit_transforms():
     """Add transform between raw (voxel) and nanometer space."""
-    # Hemibrain, MANC and MaleCNS are in 8x8x8 nm voxels
-    for template in ("JRCFIB2022M", "MANC", "JRCFIB2018F"):
+    # Hemibrain, MANC, MaleCNS and YAKUBA are in 8x8x8 nm voxels
+    for template in ("JRCFIB2022M", "MANC", "JRCFIB2018F", "YAKUBA"):
         tr = transforms.AffineTransform(np.diag([8, 8, 8, 1]))
         transforms.registry.register_transform(
             transform=tr,
@@ -534,6 +566,7 @@ def register_unit_transforms():
         "FANC",
         "JRCFIB2022M",
         "BANC",
+        "YAKUBA",
     ):
         tr = transforms.AffineTransform(np.diag([1e3, 1e3, 1e3, 1]))
         transforms.registry.register_transform(
@@ -637,6 +670,31 @@ def register_manual_transforms():
         transform=tr, source="JRC2018U", target="JRCflyLICONN_TAV2026a", transform_type="bridging"
     )
 
+    # YAKUBA - MANC transform (from the flyconnectome/yakuba R package; see
+    # YAKUBA_MANC_landmarks.ipynb). Note that the offset between current YAKUBA
+    # coordinates and the frame the landmarks were computed in is already built
+    # into the YAKUBA landmarks.
+    fp = os.path.join(data_filepath, "YAKUBA_MANC_landmarks_nm.csv")
+    lm = pd.read_csv(fp)
+    tr = transforms.TPStransform(
+        lm[["x_yakuba", "y_yakuba", "z_yakuba"]].values,
+        lm[["x_manc", "y_manc", "z_manc"]].values,
+    )
+    transforms.registry.register_transform(
+        transform=tr, source="YAKUBA", target="MANC", transform_type="bridging"
+    )
+
+    # YAKUBA - YAKUBAsym (symmetrised YAKUBA template) transform (same source as above)
+    fp = os.path.join(data_filepath, "YAKUBA_YAKUBAsym_landmarks_um.csv")
+    lm = pd.read_csv(fp)
+    tr = transforms.TPStransform(
+        lm[["x_yakuba", "y_yakuba", "z_yakuba"]].values,
+        lm[["x_sym", "y_sym", "z_sym"]].values,
+    )
+    transforms.registry.register_transform(
+        transform=tr, source="YAKUBAum", target="YAKUBAsym", transform_type="bridging"
+    )
+
 def register_fanc_jrcvnc2018f():
     """Register FANC -> JRCVNC2018F and reverse transforms."""
     # Some general notes for the Elastix transform between FANC and JRCVNC2018F:
@@ -662,7 +720,9 @@ def register_fanc_jrcvnc2018f():
     )
 
     # Elastix FANC_fixed -> JRCVNC2018F (reflected) transform
-    fp = os.path.join(data_filepath, "FANC_JRCVNC2018F/TransformParameters.FixedFANC.txt")
+    fp = os.path.join(
+        data_filepath, "FANC_JRCVNC2018F/TransformParameters.FixedFANC.txt"
+    )
     tr = transforms.ElastixTransform(fp)
     transforms.registry.register_transform(
         transform=tr,
@@ -693,8 +753,12 @@ def register_fanc_jrcvnc2018f():
     )
 
     # Second apply Elastix FANC_fixed -> JRCVNC2018F transform
-    fp1 = os.path.join(data_filepath, "FANC_JRCVNC2018F/TransformParameters.FixedTemplate.Bspline.txt")
-    fp2 = os.path.join(data_filepath, "FANC_JRCVNC2018F/TransformParameters.FixedTemplate.affine.txt")
+    fp1 = os.path.join(
+        data_filepath, "FANC_JRCVNC2018F/TransformParameters.FixedTemplate.Bspline.txt"
+    )
+    fp2 = os.path.join(
+        data_filepath, "FANC_JRCVNC2018F/TransformParameters.FixedTemplate.affine.txt"
+    )
     tr = transforms.ElastixTransform(fp1, copy_files=[fp2])
     transforms.registry.register_transform(
         transform=tr,

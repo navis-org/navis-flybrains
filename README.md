@@ -13,7 +13,7 @@ This library is analogous to Greg Jefferis' [nat.templatebrains](https://github.
 
 - meta data + surface meshes for 31 light-level templates and connectome datasets
 - Elastix transforms from/to the `FANC` and `BANC` connectomes and template spaces (by Jasper Phelps)
-- various landmark-based transforms (e.g. between `MANC` and `FANC` or between `BANC` and `FLYWIRE`)
+- various landmark-based transforms (e.g. between `MANC` and `FANC`, between `BANC` and `FLYWIRE` or between `YAKUBA` and `MANC`)
 - mirror transforms for many brain spaces/datasets (e.g. `FAFB14`, `FANC` and `BANC`)
 
 > [!IMPORTANT]
@@ -163,6 +163,9 @@ Most templates come with a mesh e.g. for plotting via navis:
     along z than before.
   - replaced the `JRCFIB2022M <-> JRC2018M` transform with a re-encoded version readable by newer HDF5 versions;
     removed the `h5py<=3.12.1` pin (#23)
+  - added the _Drosophila yakuba_ male VNC (`YAKUBA`; early version, dataset still in progress): template (+ `YAKUBAraw`),
+    neuropil and whole VNC meshes, transform to/from `MANC`, symmetrised `YAKUBAsym` template and mirror transform
+    (taken from the [yakuba](https://github.com/flyconnectome/yakuba) R package)
 - `0.6.0` (29/10/25):
   - added the BANC (brain and nerve cord) connectome: template, meshes, transforms to/from JFCR2018F and maleCNS, mirror transform
   - fix normals for the Male CNS VNC mesh

@@ -52,6 +52,9 @@ for rel in [
     "MANC_mirror_landmarks.csv",
     "maleCNS_BANC_landmarks_nm.csv",
     "maleCNS_mirror_landmarks_nm.csv",
+    "YAKUBA_MANC_landmarks_nm.csv",
+    "YAKUBA_YAKUBAsym_landmarks_um.csv",
+    "YAKUBA_mirror_landmarks_nm.csv",
     "lm-em-landmarks_v14.csv",
     "BANC_JRC2018F/BANC_to_template.txt",
     "BANC_JRC2018F/template_to_BANC.txt",
@@ -78,7 +81,7 @@ for name in dir(flybrains):
     tmp = getattr(flybrains, name)
     if not isinstance(tmp, flybrains.templates.FlyTemplateBrain):
         continue
-    for prop in ("mesh", "mesh_whole_brain", "mesh_brain", "mesh_vnc"):
+    for prop in ("mesh", "mesh_whole_brain", "mesh_whole_vnc", "mesh_brain", "mesh_vnc"):
         if not isinstance(getattr(type(tmp), prop, None), property):
             continue
         try:

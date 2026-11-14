@@ -1163,5 +1163,79 @@
          4832,
          323848
       ]
+   },
+   {
+      "name": "Drosophila yakuba Male Ventral Nerve Cord",
+      "label": "YAKUBA",
+      "type": null,
+      "sex": "male",
+      "dims": [
+         30720,
+         29696,
+         66560
+      ],
+      "voxdims": [
+         8,
+         8,
+         8
+      ],
+      "origin": [
+         0.0,
+         0.0,
+         0.0
+      ],
+      "units": [
+         "nanometers",
+         "nanometers",
+         "nanometers"
+      ],
+      "_navis_units": "1 nanometer",
+      "description": "FIB-SEM volume of a male Drosophila yakuba ventral nerve cord (FlyEM/Janelia). EARLY VERSION: the dataset is still being proofread (release planned for autumn 2026) and its coordinates, meshes and transforms may still change.",
+      "doi": "unpublished",
+      "boundingbox": [
+         0,
+         245760,
+         0,
+         237568,
+         0,
+         532480
+      ]
+   },
+   {
+      "name": "yakubaVNCdisplaced-5_yakubaVNCdisplacedH_01_warpSym-1",
+      "label": "YAKUBAsym",
+      "type": "Symmetrised template VNC",
+      "sex": "male",
+      "dims": [
+         459,
+         439,
+         1027
+      ],
+      "voxdims": [
+         0.512,
+         0.512,
+         0.512
+      ],
+      "origin": [
+         0.0,
+         0.0,
+         0.0
+      ],
+      "units": [
+         "microns",
+         "microns",
+         "microns"
+      ],
+      "_navis_units": "1 micron",
+      "description": "Symmetrised version of the Drosophila yakuba VNC (YAKUBA) made by Sebastian Cachero. Used to mirror YAKUBA data. EARLY VERSION: see YAKUBA.",
+      "doi": "unpublished",
+      "boundingbox": [
+         0.0,
+         234.496,
+         0.0,
+         224.256,
+         0.0,
+         525.312
+      ]
    }
 ]

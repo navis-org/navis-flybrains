@@ -1,0 +1,3 @@
+The YAKUBA meshes (`YAKUBA.ply`: neuropil; `YAKUBA_whole_vnc.ply`: whole VNC including the cell body layer) are the `neuropil-shell` and `vnc-shell` layers of the clio neuroglancer scene for the _Drosophila yakuba_ VNC dataset (`gs://z0422_17_vnc_1-yakuba-derived/rois`). They were taken from the [yakuba](https://github.com/flyconnectome/yakuba) R package (GPL-3), where they were simplified from ~107k to ~16k vertices (median deviation < 0.5 um), and converted back to nanometers. See `flybrains/data/YAKUBA_MANC_landmarks.ipynb` for details.
+
+EARLY VERSION: the YAKUBA dataset is still in progress and these meshes may still change.
